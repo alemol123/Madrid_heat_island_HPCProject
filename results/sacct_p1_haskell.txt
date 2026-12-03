@@ -1,0 +1,3 @@
+JobID|JobName|NodeList|Elapsed|MaxRSS|TotalCPU|State
+41969|p1_baseline|haskell|00:07:37||07:35.116|COMPLETED
+41969.batch|batch|haskell|00:07:37|144M|07:35.116|COMPLETED

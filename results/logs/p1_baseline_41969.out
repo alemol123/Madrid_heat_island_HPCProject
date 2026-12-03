@@ -1,0 +1,67 @@
+
+Currently Loaded Modules:
+  1) GCCcore/13.2.0                    10) libfabric/1.19.0-GCCcore-13.2.0
+  2) GCC/13.2.0                        11) PMIx/4.2.6-GCCcore-13.2.0
+  3) numactl/2.0.16-GCCcore-13.2.0     12) UCC/1.2.0-GCCcore-13.2.0
+  4) libxml2/2.11.5-GCCcore-13.2.0     13) OpenMPI/4.1.6-GCC-13.2.0
+  5) libpciaccess/0.17-GCCcore-13.2.0  14) Tcl/8.6.13-GCCcore-13.2.0
+  6) hwloc/2.9.2-GCCcore-13.2.0        15) SQLite/3.43.1-GCCcore-13.2.0
+  7) OpenSSL/1.1                       16) libffi/3.4.4-GCCcore-13.2.0
+  8) libevent/2.1.12-GCCcore-13.2.0    17) Python/3.11.5-GCCcore-13.2.0
+  9) UCX/1.15.0-GCCcore-13.2.0
+
+ 
+
+/cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/GCCcore/13.2.0/bin/gcc
+/cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/OpenMPI/4.1.6-GCC-13.2.0/bin/mpicc
+=== job 41969 on haskell at 2026-12-03T18:43:29+01:00
+=== git commit: 1f28143  1 uncommitted file(s)
+CPU(s):                                  512
+Model name:                              AMD EPYC 9755 128-Core Processor
+CPU(s) scaling MHz:                      57%
+L1d cache:                               12 MiB (256 instances)
+L2 cache:                                256 MiB (256 instances)
+L3 cache:                                1 GiB (32 instances)
+gcc (GCC) 13.2.0
+src/common/step.c: In function 'step_rows_tiled_2d':
+src/common/step.c:312: warning: ignoring '#pragma omp parallel' [-Wunknown-pragmas]
+  312 |     #pragma omp parallel for schedule(static)
+      | 
+built build/41969/heat_serial with: gcc -O3 -march=native -std=c11 -Wall -Wextra
+=== build/41969/heat_serial --nx 1024 --ny 1024 --steps 2000 --city synthetic --seed 42 --timing results/runs.csv --tag baseline_haskell   (repeat 1)
+heat serial nx=1024 ny=1024 steps=2000 city=synthetic seed=42 kernel=avx512-permute
+time_total=0.3977 s  time_compute=0.3872 s  time_io=0.0056 s  0.185 ns/cell-update
+checksum 2.7318517051e+07
+=== build/41969/heat_serial --nx 1024 --ny 1024 --steps 2000 --city synthetic --seed 42 --timing results/runs.csv --tag baseline_haskell   (repeat 2)
+heat serial nx=1024 ny=1024 steps=2000 city=synthetic seed=42 kernel=avx512-permute
+time_total=0.3828 s  time_compute=0.3733 s  time_io=0.0044 s  0.178 ns/cell-update
+checksum 2.7318517051e+07
+=== build/41969/heat_serial --nx 1024 --ny 1024 --steps 2000 --city synthetic --seed 42 --timing results/runs.csv --tag baseline_haskell   (repeat 3)
+heat serial nx=1024 ny=1024 steps=2000 city=synthetic seed=42 kernel=avx512-permute
+time_total=0.3672 s  time_compute=0.3598 s  time_io=0.0033 s  0.172 ns/cell-update
+checksum 2.7318517051e+07
+=== build/41969/heat_serial --nx 2048 --ny 2048 --steps 2000 --city synthetic --seed 42 --timing results/runs.csv --tag baseline_haskell   (repeat 1)
+heat serial nx=2048 ny=2048 steps=2000 city=synthetic seed=42 kernel=avx512-permute
+time_total=20.2905 s  time_compute=20.2553 s  time_io=0.0152 s  2.415 ns/cell-update
+checksum 1.0918696474e+08
+=== build/41969/heat_serial --nx 2048 --ny 2048 --steps 2000 --city synthetic --seed 42 --timing results/runs.csv --tag baseline_haskell   (repeat 2)
+heat serial nx=2048 ny=2048 steps=2000 city=synthetic seed=42 kernel=avx512-permute
+time_total=20.7197 s  time_compute=20.6911 s  time_io=0.0130 s  2.467 ns/cell-update
+checksum 1.0918696474e+08
+=== build/41969/heat_serial --nx 2048 --ny 2048 --steps 2000 --city synthetic --seed 42 --timing results/runs.csv --tag baseline_haskell   (repeat 3)
+heat serial nx=2048 ny=2048 steps=2000 city=synthetic seed=42 kernel=avx512-permute
+time_total=21.1324 s  time_compute=21.0948 s  time_io=0.0151 s  2.515 ns/cell-update
+checksum 1.0918696474e+08
+=== build/41969/heat_serial --nx 4096 --ny 4096 --steps 2000 --city synthetic --seed 42 --timing results/runs.csv --tag baseline_haskell   (repeat 1)
+heat serial nx=4096 ny=4096 steps=2000 city=synthetic seed=42 kernel=avx512-permute
+time_total=80.8536 s  time_compute=80.7357 s  time_io=0.0526 s  2.406 ns/cell-update
+checksum 4.3673626717e+08
+=== build/41969/heat_serial --nx 4096 --ny 4096 --steps 2000 --city synthetic --seed 42 --timing results/runs.csv --tag baseline_haskell   (repeat 2)
+heat serial nx=4096 ny=4096 steps=2000 city=synthetic seed=42 kernel=avx512-permute
+time_total=110.2419 s  time_compute=110.0920 s  time_io=0.0561 s  3.281 ns/cell-update
+checksum 4.3673626717e+08
+=== build/41969/heat_serial --nx 4096 --ny 4096 --steps 2000 --city synthetic --seed 42 --timing results/runs.csv --tag baseline_haskell   (repeat 3)
+heat serial nx=4096 ny=4096 steps=2000 city=synthetic seed=42 kernel=avx512-permute
+time_total=198.1150 s  time_compute=197.9301 s  time_io=0.0590 s  5.899 ns/cell-update
+checksum 4.3673626717e+08
+=== done 2026-12-03T18:51:04+01:00
