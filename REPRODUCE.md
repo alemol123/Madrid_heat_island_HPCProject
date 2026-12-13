@@ -171,6 +171,7 @@ with nvhpc's MPI, which fails.
 | GPU size sweep 256²–8192², same work as P1's `sizes` | `sbatch slurm/sweep_gpu.sh` | 28704, `gpu_sizes` |
 | Same sweep again (baseline for `--bc-once`) | `sbatch --export=ALL,TAG=gpu_sizes_r2 slurm/sweep_gpu.sh` | 31359, `gpu_sizes_r2` |
 | Boundary filled once (1 kernel launch per step instead of 5) | `sbatch --export=ALL,TAG=gpu_sizes_bconce,EXTRA=--bc-once slurm/sweep_gpu.sh` | 31360, `gpu_sizes_bconce` |
+| Ada vs Blackwell: same two sweeps on the RTX PRO 6000 Blackwell (fortran) | `sbatch --gres=gpu:rtx6000bb:1 --export=ALL,TAG=gpu_blackwell slurm/sweep_gpu.sh` and `sbatch --gres=gpu:rtx6000bb:1 --export=ALL,TAG=gpu_blackwell_bconce,EXTRA=--bc-once slurm/sweep_gpu.sh` | 41973, 41974, `gpu_blackwell`, `gpu_blackwell_bconce` |
 | Nsight Systems timelines, 2048² and 4096², naive and resident | `sbatch --export=ALL,NX=2048 slurm/profile_gpu.sh`, `sbatch --export=ALL,NX=2048,ACC_MODE=naive slurm/profile_gpu.sh` (same with `NX=4096`) | 28684, 28685, 28697, 28698 → `results/profiles/nsys_*_stats.txt` |
 | L2 test: same profiles with the L2 cache flushed before every step | `sbatch --export=ALL,NX=4096,ACC_MODE=naive,EXTRA="--flush-l2 256" slurm/profile_gpu.sh` (and `ACC_MODE=resident`) | 31361, 31362 |
 | L2 test: grid much larger than L2 | `sbatch --export=ALL,NX=8192,ACC_MODE=naive slurm/profile_gpu.sh` (and `ACC_MODE=resident`) | 31363, 31364 |
