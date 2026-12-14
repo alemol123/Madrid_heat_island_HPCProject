@@ -102,7 +102,7 @@ The $n_x\times n_y$ grid is cut into horizontal strips of whole rows, one per ra
 The hybrid version (\texttt{src/hybrid/}) decomposes the grid into 2D blocks with an MPI Cartesian topology (so the halo per rank shrinks as $P$ grows) and exchanges four edges (\texttt{halo2d.c}); inside each rank, OpenMP threads \cite{omp} update the local block. An optional \textbf{2D spatial tiling} of the kernel (\texttt{STEP\_TILED\_2D}, default tile $256\times16$) processes the block in cache-sized tiles. Hybrid output is bitwise identical to serial for $1{\times}4$, $2{\times}2$ and $3{\times}1$ (ranks$\times$threads) and for the uneven grid.
 
 \subsection{OpenACC GPU port}\label{sec:gpu}
-The GPU version (\texttt{src/openacc/}) adds OpenACC \cite{acc} \texttt{\#pragma acc} directives to the \emph{same} C loops (NVIDIA HPC SDK \texttt{nvc} 25.7, \texttt{-O3 -acc -gpu=ccnative}), inside \texttt{\#ifdef \_OPENACC} in the shared \texttt{step.c}, so the CPU builds are unchanged. \texttt{step\_rows()} is one \texttt{parallel loop collapse(2)} (one GPU thread per cell); all kernels use \texttt{present(...)}, so \emph{when} data moves is decided only by the driver. Two data strategies use identical kernels (\texttt{--acc-mode}): \emph{naive} copies the city and grid to the GPU and back every step; \emph{resident} copies once before the time loop and returns only the final field. A second option, \texttt{--bc-once}, fills the fixed-temperature ghost cells once instead of every step (one kernel launch per step instead of five). \texttt{nvc} fuses multiply-adds, so the GPU is checked against serial with a relative tolerance ($\le10^{-5}\max|a|$): maximum difference $1.3\times10^{-5}\,^\circ$C in \texttt{make check} and $4.4\times10^{-5}\,^\circ$C on the Sol--Retiro district; naive, resident and \texttt{--bc-once} produce byte-identical files.
+The GPU version (\texttt{src/openacc/}) adds OpenACC \cite{acc} directives to the \emph{same} C loops (NVIDIA HPC SDK \texttt{nvc} 25.7, \texttt{-O3 -acc -gpu=ccnative}), inside \texttt{\#ifdef \_OPENACC} in the shared \texttt{step.c}, so the CPU builds are unchanged. \texttt{step\_rows()} is one \texttt{parallel loop collapse(2)} (one GPU thread per cell); all kernels use \texttt{present(...)}, so \emph{when} data moves is decided only by the driver. Two data strategies use identical kernels (\texttt{--acc-mode}): \emph{naive} copies the city and grid to the GPU and back every step; \emph{resident} copies once before the time loop and returns only the final field. A second option, \texttt{--bc-once}, fills the fixed-temperature ghost cells once instead of every step (one kernel launch per step instead of five). \texttt{nvc} fuses multiply-adds, so the GPU is checked against serial with a relative tolerance ($\le10^{-5}\max|a|$): maximum difference $1.3\times10^{-5}\,^\circ$C in \texttt{make check} and $4.4\times10^{-5}\,^\circ$C on the Sol--Retiro district; naive, resident and \texttt{--bc-once} produce byte-identical files.
 
 \subsection{Scenario ensembles and candidate scoring}\label{sec:ens}
 Two further tools use HPC for the application question. \texttt{run\_ensemble.c} is an MPI master--worker runner: rank~0 hands independent solver runs (one process each) to workers with \texttt{static}, \texttt{cyclic} or \texttt{dynamic} scheduling. \texttt{score\_candidates.c} uses OpenMP to score every road cell $c$ as a candidate tree site: the heat above 29\,$^\circ$C within radius $R$ weighted by closeness (a disk convolution costing $(2R{+}1)^2$ per candidate), then greedily selects the best cells with a minimum spacing.
@@ -115,7 +115,7 @@ Every version must match serial, and this is enforced by tests rather than by tr
 \vspace{0.15cm}
 \textbf{Platform.} Three shared nodes (\texttt{haskell}, \texttt{julia}, \texttt{fortran}) with AMD EPYC 9755 CPUs (2$\times$128 Zen~5 cores; one 32~MB L3 cache per 8-core chiplet) and NVIDIA RTX 6000 Ada (48~GB, $\approx$960~GB/s, 96~MB L2) or RTX PRO 6000 Blackwell GPUs. Our accounts allow \textbf{64 CPUs, 1 GPU and 8 jobs}, i.e.\ at most \textbf{32 MPI ranks} with one whole core each, so the fair CPU-versus-GPU comparison is 32 cores against one GPU. All runs go through Slurm; code is compiled inside each job on the node that runs it.
 
-\textbf{Measurement.} Every run appends one row to \texttt{results/runs.csv}: total, compute, communication, CPU$\leftrightarrow$GPU transfer and I/O time (MPI times are the maximum over ranks), the git commit, job id and node. Speed-up is $S(P)=t(1)/t(P)$ and efficiency $E=S/P$. Nodes are shared (\texttt{OverSubscribe=FORCE:2}), so each point is repeated 3--5 times (30--60 pairs for small effects) and methods that are compared \textbf{alternate within every repeat}: 30 gather repeats followed by 30 MPI-IO repeats looked $1.56\times$ slower for MPI-IO only because the shared file server drifts over minutes. Paired results use bootstrap ranges, Wilcoxon tests and a Holm correction. GPU and CPU hardware counters are blocked for users (\texttt{ERR\_NVGPUCTRPERM}, no \texttt{perf}), so bandwidths are computed from timings ($\approx$9~bytes per cell update), not measured.
+\textbf{Measurement.} Every run appends one row to \texttt{results/runs.csv} (total, compute, communication, transfer and I/O time; MPI times are the maximum over ranks; commit, job id, node). Speed-up is $S(P)=t(1)/t(P)$ and efficiency $E=S/P$. Nodes are shared (\texttt{OverSubscribe=FORCE:2}), so each point is repeated 3--5 times (30--60 pairs for small effects) and methods that are compared \textbf{alternate within every repeat}: 30 gather repeats followed by 30 MPI-IO repeats looked $1.56\times$ slower for MPI-IO only because the shared file server drifts over minutes. Paired results use bootstrap ranges, Wilcoxon tests and a Holm correction. GPU and CPU hardware counters are blocked for users (\texttt{ERR\_NVGPUCTRPERM}, no \texttt{perf}), so bandwidths are computed from timings ($\approx$9~bytes per cell update), not measured.
 
 \textbf{Reproducibility.} Software: GCC 13.2.0, OpenMPI 4.1.6 (UCX 1.15.0), Python 3.11.5, \texttt{nvc} 25.7; flags \texttt{-O3 -march=native} (CPU), \texttt{-fopenmp} (hybrid), \texttt{-acc -gpu=ccnative} (GPU); random seed 42 for synthetic cities. \texttt{REPRODUCE.md} lists, for every table and figure, the exact \texttt{sbatch} command, job id and tag; job accounting is in \texttt{results/sacct\_*.txt} and every log (with commit and node) in \texttt{results/logs/}. Multi-node MPI runs over TCP because UCX crashed on every multi-node job (\texttt{env/README.md}).
 
@@ -125,7 +125,7 @@ Every version must match serial, and this is enforced by tests rather than by tr
 The first serial kernel (fortran node, GCC 13.2.0, 2{,}000 steps, mean of 3) takes 31.5~s on $4096^2$, $0.94$~ns per update. Time per update is almost flat in grid size: $0.80$~ns in L2 ($n=256$), $0.81$--$0.86$~ns in L3 and $0.93$--$0.95$~ns from main memory (18\% slower). At 0.8~ns one core moves only 10--14~GB/s, far below what it can stream, so the serial kernel is limited by \emph{computation}, not memory. Compiler flags agree: against \texttt{-O2} (8.71~s at $2048^2$) \texttt{-O3} gives $1.23\times$, AVX-512 is slightly \emph{slower} than SSE ($1.18\times$) and fused multiply-add gives $1.28\times$. Wider vectors do not help, which points at the per-cell coefficient lookup by cell type (a gather). Section~\ref{sec:opt} removes it: the optimised serial baseline is \textbf{8.88~s} on $4096^2$ (0.26~ns per update).
 
 \subsection{MPI strong scaling: 1 to 32 ranks, 1 vs.\ 2 nodes}\label{sec:mpi-scaling}
-All runs use a fixed $4096\times4096$ grid (16.8 million cells, 151~MB working set), 2{,}000 steps, 1--32 ranks and three repeats (jobs 31601--31602). The reference is one MPI rank on \texttt{haskell} (11.60~s compute); one \texttt{fortran} core takes 8.7~s (the same MPI code) to 8.9~s (serial), so the nodes are not equally fast, which is why every speed-up uses one fixed reference.
+All runs use a fixed $4096\times4096$ grid (16.8 million cells, 151~MB working set), 2{,}000 steps, 1--32 ranks and three repeats (jobs 31601--31602). The reference is one MPI rank on \texttt{haskell} (11.60~s compute; a serial run on the same node, alternating with one MPI rank in one job, gave 11.58 and 11.28~s, job 45903); one \texttt{fortran} core takes 8.7~s (the same MPI code) to 8.9~s (serial), so the nodes are not equally fast, which is why every speed-up uses one fixed reference.
 
 \begin{table}[!htbp]
     \centering
@@ -150,12 +150,12 @@ All runs use a fixed $4096\times4096$ grid (16.8 million cells, 151~MB working s
 
 \begin{figure}[!htbp]
     \centering
-    \includegraphics[width=0.8\textwidth]{fig_mpi_scaling.png}
+    \includegraphics[width=0.72\textwidth]{fig_mpi_scaling.png}
     \caption{Strong scaling on one node vs.\ two nodes (speed-up left, efficiency right; solid = compute time, dashed = total time). Near-ideal to 2 ranks, flat from 4 to 16, a jump at 32.}
     \label{fig:mpi-1vs2}
 \end{figure}
 
-\textbf{Three regimes, not one curve.} A communication-bound code would give a smooth, slowly bending curve; ours has three regimes. (1)~\emph{1$\to$2 ranks: superlinear} (118\%): halving the strip halves each rank's working set and doubles the cache and bandwidth available. (2)~\emph{4$\to$16 ranks: a plateau at $\approx3\times$}: compute time falls only 6\% (3.92 to 3.67~s). (3)~\emph{32 ranks: a jump} to $12.5\times$ on one node and $32\times$ on two.
+\textbf{Three regimes, not one curve.} A communication-bound code would give a smooth, slowly bending curve; ours has three regimes. (1)~\emph{1$\to$2 ranks: superlinear} (118\%): halving the strip halves each rank's working set and doubles the cache and bandwidth available. (2)~\emph{4$\to$16 ranks: a plateau at $\approx3\times$}: compute time falls only 6\% (3.92 to 3.67~s). (3)~\emph{32 ranks: a jump} to $12.5\times$ on one node and $32\times$ on two. This point varies between jobs: a later job on the same node (45902, 10 repeats) gave a median compute time of 0.606~s, i.e.\ $19\times$.
 
 \textbf{Explanation: memory bandwidth and L3 placement.} A stencil does little arithmetic per byte, so its speed is set by memory bandwidth, not core count. The $4096^2$ working set ($\approx$151~MB) is far larger than one chiplet's 32~MB L3. The rank-placement logs (\texttt{--cpu-bind=verbose}, job 31428) show that Slurm's default placement packs 2--16 ranks onto only \textbf{two} chiplets: they share two chiplets' L3 and memory links, so more ranks add cores but no bandwidth. At 32 ranks the job spans four chiplets, the available L3 and memory links double and the per-chiplet working set falls to $\approx$38~MB, close to fitting in cache, hence the jump. Section~\ref{sec:profiling} tests this directly. With two nodes (16 ranks each) the bandwidth doubles again; at low rank counts two nodes are slightly \emph{slower} because halo messages cross the network (2 ranks: 0.21~s communication on one node, 0.67~s on two).
 
@@ -171,8 +171,8 @@ All runs use a fixed $4096\times4096$ grid (16.8 million cells, 151~MB working s
 
 \begin{figure}[!htbp]
     \centering
-    \begin{subfigure}{0.45\textwidth}\includegraphics[width=\linewidth]{p5_sizes_cpu_gpu.png}\end{subfigure}\hfill
-    \begin{subfigure}{0.45\textwidth}\includegraphics[width=\linewidth]{p5_bconce.png}\end{subfigure}
+    \begin{subfigure}{0.42\textwidth}\includegraphics[width=\linewidth]{p5_sizes_cpu_gpu.png}\end{subfigure}\hfill
+    \begin{subfigure}{0.42\textwidth}\includegraphics[width=\linewidth]{p5_bconce.png}\end{subfigure}
     \caption{Time per cell update vs.\ grid size. Left: serial (1 core, first kernel) and GPU resident. Right: resident GPU with five launches per step vs.\ \texttt{--bc-once}.}
     \label{fig:gpu-sizes}
 \end{figure}
@@ -196,7 +196,7 @@ All runs use a fixed $4096\times4096$ grid (16.8 million cells, 151~MB working s
 \end{table}
 
 \subsection{Ensembles and candidate scoring}\label{sec:ens-results}
-\textbf{Ensemble runner} (256 equal jobs, 31 workers, one node, 3 repeats): static, cyclic and dynamic scheduling reach $28.3$--$28.9\times$ (91--93\% efficiency); with jobs of very different cost (heavy-tailed, a few $\sim$20$\times$ the median) they fall to $18.8\times$ (static), $15.8\times$ (cyclic) and $20.3\times$ (dynamic), and if the heavy jobs come first in the list, static scheduling collapses to $5.6\times$ (18\%) while dynamic keeps $30.1\times$ (97\%). Dynamic scheduling is the safe default. \textbf{Candidate scoring} (OpenMP, 32 threads): the scoring loop scales to $28.3\times$ (89\%), but the first version spent 0.88~s selecting candidates serially, so the whole program reached only $5.6\times$ (Amdahl's law). A parallel-histogram selection cut this to 0.022~s, giving $20.6\times$ end to end ($5.37\to0.26$~s).
+\textbf{Ensemble runner} (256 equal jobs, 31 workers, one node, 3 repeats): static, cyclic and dynamic scheduling reach $28.3$--$28.9\times$ (91--93\% efficiency); with jobs of very different cost (heavy-tailed, a few $\sim$20$\times$ the median) they fall to $18.8\times$ (static), $15.8\times$ (cyclic) and $20.3\times$ (dynamic), and if the heavy jobs come first in the list, static scheduling collapses to $5.6\times$ (18\%) while dynamic keeps $30.1\times$ (97\%). \textbf{Candidate scoring} (OpenMP, 32 threads): the scoring loop scales to $28.3\times$ (89\%), but the first version spent 0.88~s selecting candidates serially, so the whole program reached only $5.6\times$ (Amdahl's law). A parallel-histogram selection cut this to 0.022~s, giving $20.6\times$ end to end ($5.37\to0.26$~s).
 
 \section{Profiling and Bottleneck Analysis}\label{sec:profiling}
 \vspace{0.15cm}
@@ -220,9 +220,9 @@ All runs use a fixed $4096\times4096$ grid (16.8 million cells, 151~MB working s
     \label{tab:spread}
 \end{table}
 
-\textbf{GPU: an unexplained number, tested.} Nsight Systems showed the naive kernel \emph{faster} than the identical resident one ($4096^2$: 164.5 vs.\ 184.7~$\mu$s per step). Hypothesis: the copy before each step leaves the input in the GPU's L2. Prediction: flushing L2 before every step removes the gap, and at $8192^2$ (far larger than L2) there is almost none. Result: gap 10.9\% normally, \textbf{0.1\% with L2 flushed}, 1.8\% at $8192^2$. The same profiles exposed the $\approx$0.13~s GPU start-up and the five launches per step that motivated \texttt{--bc-once}.
+\textbf{GPU: an unexplained number, tested.} Nsight Systems showed the naive kernel \emph{faster} than the identical resident one ($4096^2$: 164.5 vs.\ 184.7~$\mu$s per step). Hypothesis: the copy before each step leaves the input in the GPU's L2. Prediction: flushing L2 before every step removes the gap, and at $8192^2$ (far larger than L2) there is almost none. Result: gap 10.9\% normally, \textbf{0.1\% with L2 flushed}, 1.8\% at $8192^2$. The profiles also exposed the $\approx$0.13~s GPU start-up and five launches per step (\texttt{--bc-once}).
 
-\textbf{Output.} Collective MPI-IO writes byte-identical files to gathering on rank~0; interleaved, 30 pairs per configuration, no difference is significant after the Holm correction (the pre-registered 2-node test gave ratio 0.91, $p=0.11$). Both write at $\approx$250--350~MB/s, the speed of the shared NFS; MPI-IO's benefit is that rank~0 never holds the whole grid.
+\textbf{Output.} Collective MPI-IO writes byte-identical files to gathering on rank~0; interleaved, 30 pairs per configuration, no difference is significant after the Holm correction (the pre-registered 2-node test gave ratio 0.91, $p=0.11$). Both write at $\approx$250--350~MB/s (shared NFS); MPI-IO's benefit is that rank~0 never holds the whole grid.
 
 \section{Optimisations}\label{sec:opt}
 \vspace{0.15cm}
@@ -237,7 +237,7 @@ Table~\ref{tab:opt} summarises every optimisation with its before-and-after meas
         \midrule
         Coefficients in an AVX-512 register & serial, \texttt{fortran}, $2048^2$ & 0.888 $\to$ 0.231 ns/update ($3.9\times$; $4.5\times$ in L3) & bitwise \\
         2D spatial tiling & 4 threads, $4096^2$, 1{,}000 steps, \texttt{julia} & 4.95 $\to$ 2.64--2.99 s ($1.7$--$1.9\times$); same node: $1.3\times$ & bitwise \\
-        Overlap halo and interior & 32 ranks, 1 node, $4096^2$ & 1.039 $\to$ 0.648 s ($-38\%$) & bitwise \\
+        Overlap halo and interior & 32 ranks, 1 node, $4096^2$ & 0.716 $\to$ 0.688 s ($-4\%$; 10 alternated pairs) & bitwise \\
         GPU data residency & $4096^2$, 2{,}000 steps & 15.42 $\to$ 0.789 s ($19.5\times$) & $\le10^{-5}$ \\
         GPU \texttt{--bc-once} & $256^2$ / $2048^2$ / $8192^2$ & $4.3\times$ / $1.9\times$ / $1.03\times$ & bitwise \\
         \bottomrule
@@ -264,14 +264,14 @@ Table~\ref{tab:opt} summarises every optimisation with its before-and-after meas
         2  & 5.023 & 5.057 & $+0.7\%$  & 5.240 & 5.063 & $-3.4\%$ \\
         8  & 3.873 & 3.862 & $-0.3\%$  & 3.913 & 3.882 & $-0.8\%$ \\
         16 & 3.822 & 3.736 & $-2.3\%$  & 3.774 & 3.749 & $-0.7\%$ \\
-        32 & 1.039 & \textbf{0.648} & $\mathbf{-37.6\%}$ & 0.623 & 0.629 & $+1.0\%$ \\
+        32 & 0.716$^*$ & \textbf{0.688}$^*$ & $\mathbf{-3.9\%}$ & 0.623 & 0.629 & $+1.0\%$ \\
         \bottomrule
     \end{tabular}
-    \caption{Plain vs.\ overlapped halo exchange ($4096^2$, 2{,}000 steps, mean of 3; ranks 4 omitted; jobs 31601--31604).}
+    \caption{Plain vs.\ overlapped halo exchange ($4096^2$, 2{,}000 steps, mean of 3; ranks 4 omitted; jobs 31601--31604). $^*$Median of 10 alternated repeats in one job (45902); in separate jobs the row was 1.039 and 0.648~s ($-38\%$).}
     \label{tab:overlap}
 \end{table}
 
-\textbf{Interpretation.} Overlap does what it is designed for: the time blocked in communication falls from 2.40 to 1.38~s at 16 ranks on one node. But in the 4--16 rank plateau the total changes by at most 3\%, because that ``communication'' is waiting for a neighbour slowed down by shared memory bandwidth, and overlap cannot make the memory system faster. The large gain is at 32 ranks on one node, where strips are small (128 rows), the halo is a large share of each step and hiding it pays off. Caveat: plain and overlapped runs were separate jobs (31601, 31603), placement can change between jobs and the plain 32-rank runs varied (1.25, 0.93, 0.94~s); even against the best plain repeat (0.93~s) the overlapped run (0.64--0.66~s) is $\approx$30\% faster. On two nodes overlap gives nothing ($+1\%$); a likely reason is that OpenMPI over TCP without a progress thread advances a non-blocking message mainly inside MPI calls, which the interior loop never makes. Overlap is correct, cheap (about 30 lines) and never meaningfully worse, but it pays only when communication is a real share of each step; in the bandwidth-bound regime rank placement is the bigger lever. Next: rerun both versions alternately in one allocation.
+\textbf{Interpretation.} Overlap does what it is designed for: the time blocked in communication falls from 2.40 to 1.38~s at 16 ranks on one node. But in the 4--16 rank plateau the total changes by at most 3\%: that ``communication'' is waiting for neighbours slowed by shared memory bandwidth, which overlap cannot speed up. The only visible gain is at 32 ranks on one node, where strips are small (128 rows) and the halo is a larger share of each step. Separate jobs showed $-38\%$ (1.04 vs.\ 0.65~s), but plain 32-rank runs vary a lot between jobs. With plain and overlap \emph{alternating} inside one job (45902, 10 pairs) the median total is 0.716 vs.\ 0.688~s ($-3.9\%$; paired median $-5.6\%$, 95\% bootstrap range $-17\%$ to $-1.5\%$, overlap faster in 9 of 10 pairs, Wilcoxon $p=0.02$): small but real, and it comes from communication, not compute. On two nodes overlap gives nothing ($+1\%$); a likely reason is that OpenMPI over TCP advances non-blocking messages mainly inside MPI calls, which the interior loop never makes. Overlap is correct, cheap (about 30 lines) and never meaningfully worse, but it pays only when communication is a real share of each step; in the bandwidth-bound regime rank placement is the bigger lever.
 
 \section{Scenario Results: Trees and Green Roofs}
 \vspace{0.15cm}
@@ -279,12 +279,12 @@ On the Sol--Retiro district ($649\times450$ cells of 5~m, from OpenStreetMap; ba
 
 \begin{figure}[!htbp]
     \centering
-    \includegraphics[width=0.92\textwidth]{sweep_cooling.png}
+    \includegraphics[width=0.8\textwidth]{sweep_cooling.png}
     \caption{Change in mean temperature (left), in the share of cells above 29\,$^\circ$C (centre) and cooling per converted cell (right) against the budget, by strategy (error bars: std.\ over seeds).}
     \label{fig:sweep}
 \end{figure}
 
-\textbf{Which placement cools most?} The heat-relief score wins or ties on almost every measure. With 2{,}000 trees it lowers the \emph{peak} by $0.34\,^\circ$C, against $0.23$ for the hottest cells, $0.09$ for random cells and $0.01$ for adjacent trees, and it removes 8.8 of the 13.0 percentage points of hot area (random: 4.6). Its advantage is largest at small budgets: with 500 trees it cools $\approx$10$\,^\circ$C of summed temperature per converted cell, a third more than random trees. At 10{,}000 trees (3.4\% of the cells) random and scored trees both remove almost all hot area (12.9 and 13.0 points) and random trees lower the mean slightly more ($-0.240$ vs.\ $-0.228\,^\circ$C), so the placement matters most when the budget is small. \textbf{Green roofs} lower the mean ($-0.13\,^\circ$C at 10{,}000 cells) but leave the peak unchanged, because the hottest cells are not roofs, and they remove under 1 point of hot area. These are \emph{relative} results of an uncalibrated 2D model; the absolute effects (below $0.7\,^\circ$C on the peak) are small, and the finding that targeting the heat hotspots beats random placement is what we trust.
+\textbf{Which placement cools most?} The heat-relief score wins or ties on almost every measure. With 2{,}000 trees it lowers the \emph{peak} by $0.34\,^\circ$C, against $0.23$ for the hottest cells, $0.09$ for random cells and $0.01$ for adjacent trees, and it removes 8.8 of the 13.0 percentage points of hot area (random: 4.6). Its advantage is largest at small budgets: with 500 trees it cools $\approx$10$\,^\circ$C of summed temperature per converted cell, a third more than random trees. At 10{,}000 trees (3.4\% of the cells) random and scored trees both remove almost all hot area (12.9 and 13.0 points) and random trees lower the mean slightly more ($-0.240$ vs.\ $-0.228\,^\circ$C), so the placement matters most when the budget is small. \textbf{Green roofs} lower the mean ($-0.13\,^\circ$C at 10{,}000 cells) but leave the peak unchanged, because the hottest cells are not roofs, and they remove under 1 point of hot area. These are \emph{relative} results of an uncalibrated model; the absolute effects (below $0.7\,^\circ$C on the peak) are small, and the finding that targeting the heat hotspots beats random placement is what we trust.
 
 \section{Technology Matrix}
 \vspace{0.15cm}
@@ -296,12 +296,12 @@ On the Sol--Retiro district ($649\times450$ cells of 5~m, from OpenStreetMap; ba
         \textbf{Technology} & \textbf{Tested} & \textbf{In final app} & \textbf{Main observation} \\
         \midrule
         Slurm          & Yes & Yes & All compute jobs; \texttt{--cpu-bind} placement mattered as much as rank count. \\
-        MPI \emph{(main)}    & Yes & Yes & Bitwise identical to serial; $32\times$ on 32 ranks over 2 nodes ($18.7\times$ total); overlap $-38\%$; ensembles $29\times$. \\
+        MPI \emph{(main)}    & Yes & Yes & Bitwise identical to serial; $32\times$ on 32 ranks over 2 nodes ($18.7\times$ total); overlap $-4\%$; ensembles $29\times$. \\
         OpenMP \emph{(main)} & Yes & Yes & Threads plateau at $1.5\times$ (one chiplet's bandwidth); 2D tiling $1.3$--$1.9\times$; candidate scoring $28\times$. \\
         OpenACC \emph{(additional)} & Yes & Yes (GPU version) & Residency $15$--$19.5\times$, \texttt{--bc-once} up to $4.3\times$, $\approx$75\% of peak bandwidth; $3.5\times$ faster than 32 cores only at $8192^2$. \\
         MPI-IO \emph{(additional)} & Yes & Yes (\texttt{--io mpiio}) & Byte-identical to gather; no significant speed difference (NFS limits); no full grid on rank~0. \\
-        CUDA, multi-GPU & No  & No & CUDA not needed (OpenACC is near the bandwidth limit); multi-GPU impossible (1 GPU per user). \\
-        STREAM, Nsight Systems & Yes & Profiling only & Found the per-chiplet bandwidth limit, GPU start-up, launch overhead and the L2 effect. \\
+        CUDA, multi-GPU & No  & No & CUDA not needed (OpenACC near the bandwidth limit); multi-GPU: 1 GPU per user. \\
+        STREAM, Nsight Systems & Yes & Profiling only & Found the bandwidth limit, GPU start-up, launch overhead, L2 effect. \\
         \bottomrule
     \end{tabular}
     \caption{Technology matrix. Main implementation: MPI + OpenMP (CPU); additional technologies tested: OpenACC GPU port and MPI-IO.}
@@ -310,13 +310,13 @@ On the Sol--Retiro district ($649\times450$ cells of 5~m, from OpenStreetMap; ba
 
 \section{Reflection and Limitations}
 \vspace{0.15cm}
-\textbf{What worked.} One shared kernel and one test contract let four versions be verified bit for bit, so every number belongs to a correct result. The largest gains came from where data lives: keeping the grid on the GPU ($15$--$19.5\times$), cutting kernel launches ($4.3\times$), keeping coefficients in a register ($3.9\times$) and spreading CPU ranks over chiplets ($3.4\times$ with the same cores). \textbf{What surprised us.} Chiplet placement, not rank count, dominated CPU scaling, and numbers mislead easily: running methods in blocks produced a fake $1.56\times$ MPI-IO effect, and only interleaving runs and testing explanations with predictions that could fail (L2 flush, placement test) revealed the real causes.
+\textbf{What worked.} A shared kernel and test contract let four versions be verified bit for bit. The largest gains came from where data lives: keeping the grid on the GPU ($15$--$19.5\times$), cutting kernel launches ($4.3\times$), keeping coefficients in a register ($3.9\times$) and spreading CPU ranks over chiplets ($3.4\times$ with the same cores). \textbf{What surprised us.} Chiplet placement, not rank count, dominated CPU scaling, and numbers mislead easily: running methods in blocks produced a fake $1.56\times$ MPI-IO effect and a $-38\%$ overlap gain that shrank to $-4\%$ when interleaved; only interleaving and testing explanations with predictions that could fail (L2 flush, placement test) revealed the real causes.
 
-\textbf{Limitations.} Shared nodes, 3 repeats for most points, three different nodes (cross-node comparisons are indicative), no hardware counters, a 32-rank limit, a single GPU and an uncalibrated model. \textbf{Next.} Interleaved reruns for the overlap result, GPU-aware MPI across several GPUs, and measured bandwidth.
+\textbf{Limitations.} Shared nodes, 3 repeats for most points, three different nodes, no hardware counters, a 32-rank limit, a single GPU and an uncalibrated model. \textbf{Next.} GPU-aware MPI across several GPUs, and measured bandwidth.
 
 \section{Conclusion}
 \vspace{0.15cm}
-The stencil is \textbf{memory-bound}: STREAM saturates at $\approx$40--65~GB/s per chiplet, the optimised serial kernel moves 56~GB/s, threads and ranks plateau at $\approx3\times$ while they share two chiplets, and the same 16 cores run $3.4\times$ faster when spread over four. \textbf{Communication} is small in itself (16~KB messages); its measured share grows from 4\% of the run at 2 ranks to 63\% at 16 ranks on one node, but almost all of it is waiting for neighbours slowed by shared bandwidth, so overlapping helps only at 32 ranks (up to $-38\%$). A GPU pays off against 32 cores only for large grids ($3.5\times$ at $8192^2$) and only if the data stay resident. For the question we asked, \textbf{targeting the hottest, most connected street cells with a heat-relief score} cools most per tree, especially with small budgets, while green roofs lower the average but not the peak.
+The stencil is \textbf{memory-bound}: STREAM saturates at $\approx$40--65~GB/s per chiplet, the optimised serial kernel moves 56~GB/s, threads and ranks plateau at $\approx3\times$ while they share two chiplets, and the same 16 cores run $3.4\times$ faster when spread over four. \textbf{Communication} is small in itself (16~KB messages); its measured share grows to 63\% of the run at 16 ranks, but almost all of it is waiting for neighbours slowed by shared bandwidth, so overlapping gains only $\approx$4--6\% (at 32 ranks). A GPU beats 32 cores only for large grids ($3.5\times$ at $8192^2$) with resident data. For the question we asked, \textbf{targeting the hottest, most connected street cells with a heat-relief score} cools most per tree, especially with small budgets, while green roofs lower only the average.
 
 % ===========================================================================
 \newpage

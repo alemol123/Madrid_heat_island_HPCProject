@@ -134,11 +134,11 @@ python3 analysis/plots.py breakdown --csv results/p3_runs.csv --tags mpi_strong 
 `baseline_avx512` (job 27721) ran on fortran (8.9 s). The report states which reference it uses.
 The serial baseline on haskell (job 41969, branch `p1-solver`) gave 81, 110 and 198 s at 4096²: the
 node was probably loaded by other jobs (CPU time equal to wall time, only memory-bound sizes affected),
-so it is not used. `slurm/p1_haskell_baseline_check.sh` repeats it next to 1 MPI rank in one job.
+so it is not used. `slurm/p1_haskell_baseline_check.sh` repeated it next to 1 MPI rank in one job (job 45903, 14 Dec 2026, tags `hb_check_serial` / `hb_check_mpi1`): serial 11.58 s and 1 MPI rank 11.28 s at 4096², consistent with the 11.6 s reference; the 81–198 s of job 41969 was a temporary slowdown of the node.
 
 Interleaved re-test of the overlap result (plain and `--overlap` alternate inside one allocation,
 10 repeats, 32 ranks): `sbatch -w haskell slurm/p3_overlap_interleaved.sh` → rows tagged
-`overlap_il_plain` / `overlap_il_overlap` in `results/runs.csv` (job id and result: pending).
+`overlap_il_plain` / `overlap_il_overlap` in `results/runs.csv`. Run on 14 Dec 2026 as job 45902 (haskell, commit 2a9d8f9, log `results/logs/overlap_il_45902.out`): median total 0.716 s (plain) vs 0.688 s (overlap), i.e. −3.9 % (paired median −5.6 %, overlap faster in 9 of 10 pairs, Wilcoxon p = 0.02). The earlier −38 % came from separate jobs and is not used.
 
 ### OpenMP and hybrid MPI + OpenMP (P4)
 
