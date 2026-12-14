@@ -8,7 +8,7 @@ exact commands for their experiments when they land (P1 maintains this file).
 ```bash
 git clone https://github.com/alemol123/Madrid_heat_island_HPCProject.git
 cd Madrid_heat_island_HPCProject
-git checkout <tag used in the report>
+git checkout v1.0-final       # the tag cited in the report (created at submission)
 source env/modules.sh cpu      # see env/README.md for the cluster
 ```
 
@@ -66,7 +66,11 @@ Jobs of other users that Slurm hides are listed; their owners run the same comma
 ## 4. Other versions and experiments
 
 Each owner keeps their section up to date. P2's and P4's sections were drafted by P1 from the
-scripts, logs and `results/runs.csv` (22 Nov 2026): **P2 and P4, please check and correct them.**
+scripts, logs and `results/runs.csv` (22 Nov 2026). Checked again on 14 Dec 2026 by P3 against the
+scripts (variable names), the job logs in `results/logs/` and the tags in `results/runs.csv`:
+**P4's table is confirmed** (all job ids have a log and rows; one node label corrected below);
+**P2's table: commands match the scripts, but the baseline-field job id and the ensemble run
+folder have no log in `results/`, so P2 should add them** (marked "P2: add job id").
 
 ### City data and scenarios (P2)
 
@@ -76,18 +80,23 @@ python3 tools/gen_city.py --nx 256 --ny 256 --seed 42 --out data/city_256.city
 python3 tests/test_gen_city.py && python3 tests/test_scenarios.py
 ```
 
-⚠ The Madrid district (`data/district_sol_retiro.city`, 649 × 450 cells at 5 m, from
-OpenStreetMap, made by `tools/rasterize_district.py`) exists only on the unmerged
-branch `p2-data`. P2: open a PR so the science sweep below can be reproduced from `main`,
-and add the rasterizer command here.
+The Madrid district (`data/district_sol_retiro.city`, 649 × 450 cells at 5 m, OpenStreetMap,
+generated 2026-11-08) is in the repository. The parameters are in `data/district_sol_retiro.json`;
+the command that makes it (needs internet for the OpenStreetMap download, so a rerun can differ slightly
+from the stored file):
+
+```bash
+python3 tools/rasterize_district.py --bbox -3.71 40.406 -3.672 40.426 --res 5 \
+    --out data/district_sol_retiro.city --preview data/district_sol_retiro.png --sample 256
+```
 
 | Experiment | Command | Output |
 |---|---|---|
-| Baseline field of the district | `sbatch --export=ALL,CITY=data/district_sol_retiro.city,STEPS=1420,TAG=district_base,REPS=1 slurm/serial.sh` (P2: confirm) | `build/<jobid>/field.bin` |
+| Baseline field of the district | `sbatch --export=ALL,CITY=data/district_sol_retiro.city,STEPS=1420,TAG=district_base,REPS=1 slurm/serial.sh` | `build/<jobid>/field.bin` (P2: add job id) |
 | Scenario sweep (60 scenarios: strategies × 5 budgets × 5 seeds) and job lists | `python3 tools/make_sweep.py --city data/district_sol_retiro.city --field build/<jobid>/field.bin` | `data/sweep/` (git-ignored; regenerate) |
 | Build the ensemble tools (once) | `sbatch slurm/ens_build.sh` | `build/ens/heat_serial`, `build/ens/run_ensemble` |
 | Science sweep with the MPI ensemble runner | `sbatch slurm/ensemble.sh` | fields in the run folder |
-| Metrics, table and figure | `python3 tools/summarize_sweep.py --ens <ensemble run folder> --sweep data/sweep/sweep.json` (P2: confirm) | `results/sweep_metrics.csv`, `sweep_summary.csv`, `sweep_cooling.png` |
+| Metrics, table and figure | `python3 tools/summarize_sweep.py --ens <ensemble run folder> --sweep data/sweep/sweep.json` (P2: add the ensemble run folder) | `results/sweep_metrics.csv`, `sweep_summary.csv`, `sweep_cooling.png` |
 | Sol vs Retiro comparison | `python3 tools/compare_sol_retiro.py CITY_FILE FIELD_FILE` | printed |
 | Ensemble scheduling benchmarks (static / cyclic / dynamic, workers, nodes) | `nohup bash slurm/ens_bench_submit.sh 3 > results/logs/bench_driver.log 2>&1 &` (login node; submits one job at a time) | `results/ensemble.csv` |
 | Same job list as a Slurm job array (baseline for the runner) | see `slurm/ensemble_array.sh` header, then `python3 tools/array_wall.py ...` | `results/ensemble.csv` |
@@ -122,20 +131,26 @@ python3 analysis/plots.py breakdown --csv results/p3_runs.csv --tags mpi_strong 
 ```
 
 ⚠ P3's speed-ups are relative to 1 MPI rank on haskell (11.6 s at 4096²); the serial baseline
-`baseline_avx512` (job 27721) ran on fortran (8.9 s). The report must say which reference it uses,
-or run the serial baseline on haskell as well.
+`baseline_avx512` (job 27721) ran on fortran (8.9 s). The report states which reference it uses.
+The serial baseline on haskell (job 41969, branch `p1-solver`) gave 81, 110 and 198 s at 4096²: the
+node was probably loaded by other jobs (CPU time equal to wall time, only memory-bound sizes affected),
+so it is not used. `slurm/p1_haskell_baseline_check.sh` repeats it next to 1 MPI rank in one job.
+
+Interleaved re-test of the overlap result (plain and `--overlap` alternate inside one allocation,
+10 repeats, 32 ranks): `sbatch -w haskell slurm/p3_overlap_interleaved.sh` → rows tagged
+`overlap_il_plain` / `overlap_il_overlap` in `results/runs.csv` (job id and result: pending).
 
 ### OpenMP and hybrid MPI + OpenMP (P4)
 
 Every job compiles inside the job and logs its node, ranks and threads at the top of
 `results/logs/<name>_<jobid>.out`. All rows are in `results/runs.csv` (version `hybrid`).
-Commands reconstructed from the scripts and logs: **P4, please confirm.**
+Commands reconstructed from the scripts and logs and checked on 14 Dec 2026 (see section 4).
 
 | Experiment | Command | Jobs, tag in `results/runs.csv` |
 |---|---|---|
 | Correctness (1×4, 2×2, 3×1 ranks × threads vs serial) | `make check` (hybrid slot in `tests/check.sh`) | zero difference |
 | OpenMP threads 1, 2, 4, 8 on 1 rank, 4096² | `sbatch --ntasks-per-node=1 --cpus-per-task=T --export=ALL,NX=4096,TAG=p4_omp_T slurm/hybrid.sh` (T = 1, 2, 4, 8) | 33958, 33959, 33961, 33962 (julia), `p4_omp_*` |
-| Ranks × threads at 8 cores, 1024² | `sbatch --ntasks-per-node=R --cpus-per-task=T --export=ALL,NX=1024,TAG=p4_hybrid_fixed_RxT slurm/hybrid.sh` (8×1, 4×2, 2×4, 1×8) | 31036, 31037, 31066, 31067 (haskell), `p4_hybrid_fixed_*` |
+| Ranks × threads at 8 cores, 1024² | `sbatch --ntasks-per-node=R --cpus-per-task=T --export=ALL,NX=1024,TAG=p4_hybrid_fixed_RxT slurm/hybrid.sh` (8×1, 4×2, 2×4, 1×8) | 31036, 31037 (fortran), 31066, 31067 (haskell), `p4_hybrid_fixed_*` |
 | 1 node, 8 ranks × 4 threads, 4096² | `sbatch --ntasks-per-node=8 --cpus-per-task=4 --export=ALL,NX=4096,TAG=hybrid-1node-8x4 slurm/hybrid.sh` | 35028 (fortran), `hybrid-1node-8x4` |
 | 2 nodes: 4×4, 16×2 and 32×1 per node pair, 4096² | `sbatch --nodes=2 --ntasks-per-node=R --cpus-per-task=T --export=ALL,NX=4096,TAG=... slurm/hybrid.sh` | 35024 (4×4), 35038 (16×2), 35039 (32×1), fortran + haskell |
 | 2 nodes, node pair and repeat checks | same as above, 4 ranks/node × 4 threads | 35030 (haskell + julia), 35034 (fortran + haskell repeat) |
@@ -198,3 +213,9 @@ python3 analysis/p5_io_stats.py --tag iorep --out results/plots/p5_io_replicatio
 python3 analysis/p5_io_stats.py --tag io2n --out results/plots/p5_io_2nodes_confirm.md
 for j in 31429 31428 32605; do python3 analysis/p5_l3_placement.py --log results/logs/scaling_mpi_$j.out --topology results/fortran_topology.txt --tag cpu32_bind --job $j --out results/plots/p5_l3_placement_$j.md; done
 ```
+
+## 5. Technical report
+
+The report (source, figures and PDF) is in `docs/report/`. Build it with
+`cd docs/report && pdflatex main.tex && pdflatex main.tex` (only standard LaTeX packages; the four
+PNG figures are in the same folder).
