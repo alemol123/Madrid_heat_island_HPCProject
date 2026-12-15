@@ -1,0 +1,52 @@
+
+Currently Loaded Modules:
+  1) GCCcore/13.2.0                    10) libfabric/1.19.0-GCCcore-13.2.0
+  2) GCC/13.2.0                        11) PMIx/4.2.6-GCCcore-13.2.0
+  3) numactl/2.0.16-GCCcore-13.2.0     12) UCC/1.2.0-GCCcore-13.2.0
+  4) libxml2/2.11.5-GCCcore-13.2.0     13) OpenMPI/4.1.6-GCC-13.2.0
+  5) libpciaccess/0.17-GCCcore-13.2.0  14) Tcl/8.6.13-GCCcore-13.2.0
+  6) hwloc/2.9.2-GCCcore-13.2.0        15) SQLite/3.43.1-GCCcore-13.2.0
+  7) OpenSSL/1.1                       16) libffi/3.4.4-GCCcore-13.2.0
+  8) libevent/2.1.12-GCCcore-13.2.0    17) Python/3.11.5-GCCcore-13.2.0
+  9) UCX/1.15.0-GCCcore-13.2.0
+
+
+
+/cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/GCCcore/13.2.0/bin/gcc
+/cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/OpenMPI/4.1.6-GCC-13.2.0/bin/mpicc
+Job ID: 46904
+Node: julia
+Commit: 3bb56f3a2f0c135d4e5de36dc4a2c0cb53730ce3
+Grid: 4096x4096
+Steps: 1000
+MPI ranks: 1
+OpenMP threads: 4
+Tile: 256x16
+Warm-up: untiled
+Warm-up: tiled
+Measured run: untiled repetition 1
+Measured run: tiled repetition 1
+Measured run: tiled repetition 2
+Measured run: untiled repetition 2
+Measured run: untiled repetition 3
+Measured run: tiled repetition 3
+Measured run: tiled repetition 4
+Measured run: untiled repetition 4
+Measured run: untiled repetition 5
+Measured run: tiled repetition 5
+
+BENCHMARK COMPLETED
+CSV: build/check-decomp/tiling-job-46904.csv
+Results:
+tag,version,nx,ny,steps,nodes,ranks,threads,gpus,time_total,time_compute,time_comm,time_io,time_transfer,checksum,git_commit,slurm_jobid,node
+untiled_rep1,hybrid,4096,4096,1000,1,1,4,0,13.133289,13.016233,0.008853,0.070583,0.000000,4.3493427204e+08,3bb56f3,46904,"julia"
+tiled_rep1,hybrid,4096,4096,1000,1,1,4,0,16.640110,16.531164,0.010950,0.068302,0.000000,4.3493427204e+08,3bb56f3,46904,"julia"
+tiled_rep2,hybrid,4096,4096,1000,1,1,4,0,16.459275,16.343631,0.009906,0.073688,0.000000,4.3493427204e+08,3bb56f3,46904,"julia"
+untiled_rep2,hybrid,4096,4096,1000,1,1,4,0,13.140405,13.030425,0.009020,0.068194,0.000000,4.3493427204e+08,3bb56f3,46904,"julia"
+untiled_rep3,hybrid,4096,4096,1000,1,1,4,0,13.157749,13.045609,0.008967,0.073116,0.000000,4.3493427204e+08,3bb56f3,46904,"julia"
+tiled_rep3,hybrid,4096,4096,1000,1,1,4,0,16.680867,16.561597,0.011219,0.069479,0.000000,4.3493427204e+08,3bb56f3,46904,"julia"
+tiled_rep4,hybrid,4096,4096,1000,1,1,4,0,17.625915,17.511950,0.010634,0.071330,0.000000,4.3493427204e+08,3bb56f3,46904,"julia"
+untiled_rep4,hybrid,4096,4096,1000,1,1,4,0,13.183198,13.072963,0.009119,0.072039,0.000000,4.3493427204e+08,3bb56f3,46904,"julia"
+untiled_rep5,hybrid,4096,4096,1000,1,1,4,0,13.197514,13.080171,0.009212,0.074728,0.000000,4.3493427204e+08,3bb56f3,46904,"julia"
+tiled_rep5,hybrid,4096,4096,1000,1,1,4,0,16.688021,16.575523,0.009930,0.067996,0.000000,4.3493427204e+08,3bb56f3,46904,"julia"
+Warm-up logs and individual run logs: build/check-decomp

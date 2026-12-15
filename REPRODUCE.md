@@ -59,7 +59,32 @@ The reference file in `tests/ref/` was made with:
 
 ## 4. Other versions
 
-(P2, P3, P4, P5: add your commands here.)
+### Hybrid MPI + OpenMP (P4)
+
+The standard hybrid and scaling scripts compile the executable inside the
+Slurm allocation on the compute node. They use the CPU module environment
+and record the source revision, node, allocation and runtime configuration.
+
+| Experiment | Reproduction command | Recorded evidence |
+|---|---|---|
+| Hybrid correctness and decomposition comparison (`strips` / `blocks`) | Run the hybrid solver with `--decomp strips` and `--decomp blocks`, then compare each result with the serial reference. | Job 46911, `hybrid-decomp-46911.out`; 250x251 grid, 120 steps, 4 MPI ranks, 1 OpenMP thread/rank; both passed with zero differing cells. |
+| Hybrid OpenMP thread and ranks x threads scaling | `sbatch slurm/scaling_hybrid.sh` (configure `MODE`, `THREADS` or `PAIRS` as required). | Job 30979, `results/logs/scaling_hybrid_30979.out`. |
+| Hybrid single configuration | `sbatch slurm/hybrid.sh` (override settings using `--export=ALL,...`). | `slurm/hybrid.sh`; compiles on the allocated compute node. |
+| 1D tiling test | `sbatch --export=ALL,VARIANT=baseline slurm/p4_tile_test.sh` and `sbatch --export=ALL,VARIANT=tiled slurm/p4_tile_test.sh`. | `slurm/p4_tile_test.sh`; builds each variant on the compute node. |
+| 2D tiling test | `sbatch --export=ALL,VARIANT=baseline slurm/p4_tile_2d_test.sh` and `sbatch --export=ALL,VARIANT=tiled-2d,TILE_X=256,TILE_Y=16 slurm/p4_tile_2d_test.sh`. | `slurm/p4_tile_2d_test.sh`; builds each variant on the compute node. |
+| Additional paired tiling investigation | Custom same-job comparison; see the recorded output. | Job 46904, `hybrid-tiling-46904.out`. Preliminary only: its binaries were compiled on login node `rust` with `-march=native`, then executed on `julia`. Do not treat its performance comparison as a final controlled result. |
+
+The decomposition validation used a synthetic input (seed 7). Both
+decompositions matched the serial reference exactly.
+
+The preliminary paired tiling investigation used a 4096x4096 grid, 1000
+steps, one MPI rank and four OpenMP threads. Its checksums matched, but its
+compilation location limits the performance conclusion. A corrected
+compute-node compilation experiment remains future work.
+
+The `julia` node was observed to use an AMD EPYC 9745 CPU, GCC 13.2.0 and
+OpenMPI 4.1.6. Hardware descriptions should be checked per node rather than
+assuming all cluster nodes have the same CPU model.
 
 ### MPI (P3)
 
