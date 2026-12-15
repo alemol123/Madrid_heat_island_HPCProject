@@ -1,0 +1,33 @@
+
+Currently Loaded Modules:
+  1) GCCcore/13.2.0                    10) libfabric/1.19.0-GCCcore-13.2.0
+  2) GCC/13.2.0                        11) PMIx/4.2.6-GCCcore-13.2.0
+  3) numactl/2.0.16-GCCcore-13.2.0     12) UCC/1.2.0-GCCcore-13.2.0
+  4) libxml2/2.11.5-GCCcore-13.2.0     13) OpenMPI/4.1.6-GCC-13.2.0
+  5) libpciaccess/0.17-GCCcore-13.2.0  14) Tcl/8.6.13-GCCcore-13.2.0
+  6) hwloc/2.9.2-GCCcore-13.2.0        15) SQLite/3.43.1-GCCcore-13.2.0
+  7) OpenSSL/1.1                       16) libffi/3.4.4-GCCcore-13.2.0
+  8) libevent/2.1.12-GCCcore-13.2.0    17) Python/3.11.5-GCCcore-13.2.0
+  9) UCX/1.15.0-GCCcore-13.2.0
+
+
+
+/cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/GCCcore/13.2.0/bin/gcc
+/cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/OpenMPI/4.1.6-GCC-13.2.0/bin/mpicc
+Job ID: 46850
+Node: julia
+Commit: 3bb56f3a2f0c135d4e5de36dc4a2c0cb53730ce3
+heat serial nx=250 ny=251 steps=120 city=synthetic seed=7 kernel=scalar-lookup
+time_total=0.0114 s  time_compute=0.0100 s  time_io=0.0012 s  1.326 ns/cell-update
+checksum 1.6049901772e+06
+Testing decomposition: strips
+heat hybrid nx=250 ny=251 steps=120 city=synthetic seed=7 ranks=4 threads=1 kernel=scalar-lookup
+time_total=0.0095 s  time_compute=0.0050 s  time_comm=0.0012 s  time_io=0.0025 s  0.659 ns/cell-update
+checksum 1.6049901772e+06
+PASS  250x251  max_abs_diff=0.000e+00 at (i=0, j=0)  tolerance=2.578e-04  cells_differing=0
+Testing decomposition: blocks
+heat hybrid nx=250 ny=251 steps=120 city=synthetic seed=7 ranks=4 threads=1 kernel=scalar-lookup
+time_total=0.0083 s  time_compute=0.0050 s  time_comm=0.0012 s  time_io=0.0016 s  0.659 ns/cell-update
+checksum 1.6049901772e+06
+PASS  250x251  max_abs_diff=0.000e+00 at (i=0, j=0)  tolerance=2.578e-04  cells_differing=0
+ALL DECOMPOSITION TESTS PASSED
