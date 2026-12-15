@@ -1,0 +1,19 @@
+src/common/step.c: In function ‘step_rows_tiled_2d’:
+src/common/step.c:312: warning: ignoring ‘#pragma omp parallel’ [-Wunknown-pragmas]
+  312 |     #pragma omp parallel for schedule(static)
+      |
+built build/heat_serial with: gcc -O3 -march=native -std=c11 -Wall -Wextra
+serial vs tests/ref                PASS  256x256  max_abs_diff=0.000e+00 at (i=0, j=0)  tolerance=2.687e-04  cells_differing=0
+mpi np=1 serial_256                PASS  256x256  max_abs_diff=0.000e+00 at (i=0, j=0)  tolerance=0.000e+00  cells_differing=0
+mpi np=1 serial_odd                PASS  250x251  max_abs_diff=0.000e+00 at (i=0, j=0)  tolerance=0.000e+00  cells_differing=0
+mpi np=2 serial_256                PASS  256x256  max_abs_diff=0.000e+00 at (i=0, j=0)  tolerance=0.000e+00  cells_differing=0
+mpi np=2 serial_odd                PASS  250x251  max_abs_diff=0.000e+00 at (i=0, j=0)  tolerance=0.000e+00  cells_differing=0
+mpi np=3 serial_256                PASS  256x256  max_abs_diff=0.000e+00 at (i=0, j=0)  tolerance=0.000e+00  cells_differing=0
+mpi np=3 serial_odd                PASS  250x251  max_abs_diff=0.000e+00 at (i=0, j=0)  tolerance=0.000e+00  cells_differing=0
+mpi np=4 serial_256                PASS  256x256  max_abs_diff=0.000e+00 at (i=0, j=0)  tolerance=0.000e+00  cells_differing=0
+mpi np=4 serial_odd                PASS  250x251  max_abs_diff=0.000e+00 at (i=0, j=0)  tolerance=0.000e+00  cells_differing=0
+hybrid 1x4                         PASS  250x251  max_abs_diff=0.000e+00 at (i=0, j=0)  tolerance=2.578e-04  cells_differing=0
+hybrid 2x2                         PASS  250x251  max_abs_diff=0.000e+00 at (i=0, j=0)  tolerance=2.578e-04  cells_differing=0
+hybrid 3x1                         PASS  250x251  max_abs_diff=0.000e+00 at (i=0, j=0)  tolerance=2.578e-04  cells_differing=0
+openacc: not built, skipped
+make check: ALL PASSED
