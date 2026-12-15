@@ -1,0 +1,53 @@
+
+Currently Loaded Modules:
+  1) GCCcore/13.2.0                    10) libfabric/1.19.0-GCCcore-13.2.0
+  2) GCC/13.2.0                        11) PMIx/4.2.6-GCCcore-13.2.0
+  3) numactl/2.0.16-GCCcore-13.2.0     12) UCC/1.2.0-GCCcore-13.2.0
+  4) libxml2/2.11.5-GCCcore-13.2.0     13) OpenMPI/4.1.6-GCC-13.2.0
+  5) libpciaccess/0.17-GCCcore-13.2.0  14) Tcl/8.6.13-GCCcore-13.2.0
+  6) hwloc/2.9.2-GCCcore-13.2.0        15) SQLite/3.43.1-GCCcore-13.2.0
+  7) OpenSSL/1.1                       16) libffi/3.4.4-GCCcore-13.2.0
+  8) libevent/2.1.12-GCCcore-13.2.0    17) Python/3.11.5-GCCcore-13.2.0
+  9) UCX/1.15.0-GCCcore-13.2.0
+
+ 
+
+/cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/GCCcore/13.2.0/bin/gcc
+/cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/OpenMPI/4.1.6-GCC-13.2.0/bin/mpicc
+=== job 45903 on haskell at 2026-12-14T12:16:05+01:00
+=== git commit: 2a9d8f9  (0 uncommitted files outside results/)
+src/common/step.c: In function 'step_rows_tiled_2d':
+src/common/step.c:312: warning: ignoring '#pragma omp parallel' [-Wunknown-pragmas]
+  312 |     #pragma omp parallel for schedule(static)
+      | 
+built build/45903/heat_serial with: gcc -O3 -march=native -std=c11 -Wall -Wextra
+src/common/step.c: In function 'step_rows_tiled_2d':
+src/common/step.c:312: warning: ignoring '#pragma omp parallel' [-Wunknown-pragmas]
+  312 |     #pragma omp parallel for schedule(static)
+      | 
+built build/45903/heat_mpi
+=== repeat 1  node load: 16.64 11.54 8.36 11/7926 3764300  cpu we run on: 16,272
+heat serial nx=4096 ny=4096 steps=2000 city=synthetic seed=42 kernel=avx512-permute
+time_total=11.5283 s  time_compute=11.4487 s  time_io=0.0499 s  0.341 ns/cell-update
+checksum 4.3673626717e+08
+=== repeat 1  node load: 15.16 11.39 8.35 7/7874 3764547
+heat mpi nx=4096 ny=4096 steps=2000 city=synthetic seed=42 ranks=1 kernel=avx512-permute
+time_total=11.2162 s  time_compute=11.1257 s  time_comm=0.0008 s  time_io=0.0515 s  0.332 ns/cell-update
+checksum 4.3673626717e+08
+=== repeat 2  node load: 14.41 11.40 8.40 14/7905 3764780  cpu we run on: 16,272
+heat serial nx=4096 ny=4096 steps=2000 city=synthetic seed=42 kernel=avx512-permute
+time_total=11.6560 s  time_compute=11.5680 s  time_io=0.0522 s  0.345 ns/cell-update
+checksum 4.3673626717e+08
+=== repeat 2  node load: 14.66 11.55 8.48 18/7545 3765006
+heat mpi nx=4096 ny=4096 steps=2000 city=synthetic seed=42 ranks=1 kernel=avx512-permute
+time_total=11.6121 s  time_compute=11.5228 s  time_comm=0.0008 s  time_io=0.0515 s  0.343 ns/cell-update
+checksum 4.3673626717e+08
+=== repeat 3  node load: 14.72 11.67 8.55 9/7498 3765878  cpu we run on: 16,272
+heat serial nx=4096 ny=4096 steps=2000 city=synthetic seed=42 kernel=avx512-permute
+time_total=11.8061 s  time_compute=11.7129 s  time_io=0.0520 s  0.349 ns/cell-update
+checksum 4.3673626717e+08
+=== repeat 3  node load: 17.79 12.56 8.90 10/7837 3766469
+heat mpi nx=4096 ny=4096 steps=2000 city=synthetic seed=42 ranks=1 kernel=avx512-permute
+time_total=11.2693 s  time_compute=11.1823 s  time_comm=0.0008 s  time_io=0.0526 s  0.333 ns/cell-update
+checksum 4.3673626717e+08
+=== done 2026-12-14T12:17:19+01:00
