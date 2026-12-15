@@ -36,7 +36,8 @@ static void usage(const char *prog)
 {
     fprintf(stderr,
             "usage: %s [--nx N] [--ny N] [--steps N] [--city synthetic|FILE] [--seed S]\n"
-            "          [--out FILE] [--timing CSV] [--tag TAG] [--bc dirichlet|neumann]\n", prog);
+"          [--decomp strips|blocks]\n"
+"          [--out FILE] [--timing CSV] [--tag TAG] [--bc dirichlet|neumann]\n", prog);
 }
 
 
@@ -214,6 +215,7 @@ int main(int argc, char **argv)
     int threads = omp_get_max_threads();
 
     int nx = 256, ny = 256, steps = 1000, bc = BC_DIRICHLET, bad_args = 0;
+    int decomp_strips = 0;
     unsigned long long seed = 42;
     const char *city_arg = "synthetic", *out_path = NULL, *csv_path = NULL, *tag = "run";
 
@@ -222,7 +224,9 @@ int main(int argc, char **argv)
         { "steps", required_argument, 0, 's' },  { "city", required_argument, 0, 'c' },
         { "seed", required_argument, 0, 'r' },   { "out", required_argument, 0, 'o' },
         { "timing", required_argument, 0, 't' }, { "tag", required_argument, 0, 'g' },
-        { "bc", required_argument, 0, 'b' },     { "help", no_argument, 0, 'h' },
+        { "bc", required_argument, 0, 'b' },
+        { "decomp", required_argument, 0, 'd' },
+        { "help", no_argument, 0, 'h' },
         { 0, 0, 0, 0 }
     };
     opterr = (rank == 0);          /* only rank 0 complains about unknown options */
@@ -240,6 +244,11 @@ int main(int argc, char **argv)
         case 'b':
             if (strcmp(optarg, "dirichlet") == 0) bc = BC_DIRICHLET;
             else if (strcmp(optarg, "neumann") == 0) bc = BC_NEUMANN;
+            else bad_args = 1;
+            break;
+        case 'd':
+            if (strcmp(optarg, "strips") == 0) decomp_strips = 1;
+            else if (strcmp(optarg, "blocks") == 0) decomp_strips = 0;
             else bad_args = 1;
             break;
         default: bad_args = 1; break;
@@ -265,8 +274,14 @@ int main(int argc, char **argv)
     /* ---- 2D Cartesian process grid ---- */
 
     /* Determine a suitable 2D arrangement of MPI ranks. */
+    /* Select the MPI process grid for the requested decomposition. */
     int dims[2] = {0, 0};
-    MPI_Dims_create(size, 2, dims);
+    if (decomp_strips) {
+        dims[0] = size;
+        dims[1] = 1;
+    } else {
+        MPI_Dims_create(size, 2, dims);
+    }
 
     /* The grid cannot have more process partitions than cells. */
     if (dims[0] > ny || dims[1] > nx) {
